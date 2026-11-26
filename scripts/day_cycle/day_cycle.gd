@@ -316,6 +316,12 @@ func _ready() -> void:
 	visible = false
 	_apply_phase_visuals()
 
+	# Переход из главного меню по кнопке «Продолжить».
+	# Восстанавливаем состояние после _ready всех узлов книги: diary.gd в своём
+	# _ready показывает первую страницу дня 1 и иначе перекрыл бы загруженный день.
+	if SaveManager.has_pending_load():
+		_apply_save_data.call_deferred(SaveManager.pending_load)
+
 	var intro := get_parent().get_node_or_null("Day1Page1")
 	if intro != null:
 		var start_button := intro.find_child("StartDayButton", true, false) as Button
@@ -564,6 +570,11 @@ func _on_end_day() -> void:
 	selected_id = ""
 	_clear_item_selection()
 	message = "Наступило утро дня %d." % day
+
+	# Автосохранение раз в пять дней — страховка на случай неожиданного выхода.
+	if day % SaveManager.AUTOSAVE_EVERY_DAYS == 0 and SaveManager.save_day_cycle():
+		message += " Автосохранение."
+
 	_update_diary_day()
 	await _close_diary_and_show_day_intro()
 	# Страховка, если интро не проигралось: состояние всё равно обновится.
@@ -973,3 +984,145 @@ func _update_diary_day() -> void:
 	var book := game.get_node_or_null("Layer_Book/Book")
 	if book != null and book.has_method("set_day"):
 		book.call("set_day", day)
+
+
+## Короткое описание текущего состояния для меню паузы.
+func state_summary() -> String:
+	return "День %d · %s" % [day, "вечер" if phase == Phase.EVENING else "утро"]
+
+
+## Сохраняться можно только в стабильном состоянии, не посреди перехода.
+func can_save() -> bool:
+	return not event_resolved and not _is_turning
+
+
+## Полное состояние партии для сохранения. Портреты и имена не пишем:
+## они берутся из CHARACTER_DATA при загрузке.
+func build_save_data() -> Dictionary:
+	var saved_characters := {}
+	for id in CHARACTER_ORDER:
+		var character: Dictionary = characters[id]
+		saved_characters[id] = {
+			"hunger": int(character["hunger"]),
+			"thirst": int(character["thirst"]),
+			"health": int(character["health"]),
+			"alive": bool(character["alive"]),
+			"away": bool(character["away"]),
+			"starve_days": int(character["starve_days"]),
+			"thirst_days": int(character["thirst_days"]),
+			"days_without_food": int(character["days_without_food"]),
+			"fed_today": bool(character["fed_today"]),
+			"days_without_water": int(character["days_without_water"]),
+			"drank_today": bool(character["drank_today"]),
+		}
+
+	return {
+		"day": day,
+		"phase": int(phase),
+		"inventory": {
+			"food": int(inventory["food"]),
+			"water": int(inventory["water"]),
+			"cigarettes": int(inventory["cigarettes"]),
+		},
+		"characters": saved_characters,
+		"last_event_result": last_event_result,
+		"last_event_name": last_event_name,
+		"message": message,
+		"event_text": event_text,
+		"event_resolved": event_resolved,
+		"event_choice_made": event_choice_made,
+		"event_result_text": event_result_text,
+		"current_event": _current_event.duplicate(true),
+		"last_event_id": _last_event_id,
+		"away_id": away_id,
+		"away_items": away_items.duplicate(),
+	}
+
+
+## Восстанавливает партию из данных сохранения.
+## Вызывается до первого показа страницы, поэтому игрок сразу видит нужный день.
+func _apply_save_data(data: Dictionary) -> void:
+	if data.is_empty():
+		return
+
+	day = maxi(1, int(data.get("day", 1)))
+	phase = Phase.EVENING if int(data.get("phase", 0)) == 1 else Phase.MORNING
+
+	var saved_inventory = data.get("inventory", {})
+	if saved_inventory is Dictionary:
+		for item_type in ITEM_ORDER:
+			var amount := maxi(0, int(saved_inventory.get(item_type, 0)))
+			if item_type == "cigarettes":
+				amount = mini(amount, CIGARETTES_MAX)
+			inventory[item_type] = amount
+
+	var saved_characters = data.get("characters", {})
+	if saved_characters is Dictionary:
+		for id in CHARACTER_ORDER:
+			if not saved_characters.has(id):
+				continue
+			var saved = saved_characters[id]
+			if not saved is Dictionary:
+				continue
+			var character: Dictionary = characters[id]
+			_apply_saved_character(character, saved)
+
+	last_event_result = String(data.get("last_event_result", ""))
+	last_event_name = String(data.get("last_event_name", ""))
+	message = String(data.get("message", ""))
+	event_text = String(data.get("event_text", ""))
+	event_resolved = bool(data.get("event_resolved", false))
+	event_choice_made = bool(data.get("event_choice_made", false))
+	event_result_text = String(data.get("event_result_text", ""))
+	_last_event_id = String(data.get("last_event_id", ""))
+
+	_current_event = {}
+	var saved_event = data.get("current_event", {})
+	if saved_event is Dictionary:
+		_current_event = saved_event
+
+	away_id = String(data.get("away_id", ""))
+	away_items.clear()
+	var saved_items = data.get("away_items", [])
+	if saved_items is Array:
+		for item_type in saved_items:
+			if String(item_type) in ITEM_ORDER:
+				away_items.append(String(item_type))
+
+	selected_id = ""
+	_is_turning = false
+
+	if phase == Phase.EVENING:
+		if _current_event.is_empty():
+			# Сохранение сделано до выбора события — готовим новое.
+			_prepare_event()
+		else:
+			event_title_label.text = String(_current_event.get("title", "СОБЫТИЯ"))
+			_build_choices()
+
+	# Игрок уже видел вступление первого дня — показываем страницу дня сразу.
+	var intro := get_parent().get_node_or_null("Day1Page1")
+	if intro is CanvasItem:
+		intro.visible = false
+	visible = true
+
+	_update_diary_day()
+	_update_ui()
+	_apply_phase_visuals()
+
+
+func _apply_saved_character(character: Dictionary, saved: Dictionary) -> void:
+	character["hunger"] = clampi(int(saved.get("hunger", character["hunger"])), 0, 100)
+	character["thirst"] = clampi(int(saved.get("thirst", character["thirst"])), 0, 100)
+	character["health"] = clampi(int(saved.get("health", character["health"])), 0, 100)
+	character["alive"] = bool(saved.get("alive", true))
+	character["away"] = bool(saved.get("away", false))
+	character["starve_days"] = maxi(0, int(saved.get("starve_days", 0)))
+	character["thirst_days"] = maxi(0, int(saved.get("thirst_days", 0)))
+	character["days_without_food"] = maxi(0, int(saved.get("days_without_food", 0)))
+	character["fed_today"] = bool(saved.get("fed_today", false))
+	character["days_without_water"] = maxi(0, int(saved.get("days_without_water", 0)))
+	character["drank_today"] = bool(saved.get("drank_today", false))
+
+	if not character["alive"]:
+		character["away"] = false

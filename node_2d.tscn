@@ -35,6 +35,8 @@
 [ext_resource type="Texture2D" uid="uid://bxc6sl1dcsrw7" path="res://characters/dead/portrait_d/vasek_d_partret.png" id="28_vasekdeadp"]
 [ext_resource type="Texture2D" uid="uid://dr7c21m1wceje" path="res://characters/dead/portrait_d/kirya_d_partret.png" id="29_kiryadeadp"]
 [ext_resource type="Script" uid="uid://dc440shxgtpyl" path="res://scripts/day_cycle/room_character_hover.gd" id="30_roomhover"]
+[ext_resource type="AudioStream" uid="uid://b3c84mfd6yhiu" path="res://assets/sounds/game_sound/Cold Walls.mp3" id="31_music"]
+[ext_resource type="PackedScene" path="res://scene/ui/pause_menu.tscn" id="32_pause"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7vxoj"]
 radius = 44.5625
@@ -260,8 +262,6 @@ _data = {
 &"RESET": SubResource("Animation_ir8iy"),
 &"text_anim_day": SubResource("Animation_hqns4")
 }
-
-[sub_resource type="AudioStreamMicrophone" id="AudioStreamMicrophone_1vivr"]
 
 [node name="Node2D" type="Node2D" unique_id=631683568]
 modulate = Color(0.9955804, 0.99558026, 0.99558026, 1)
@@ -683,8 +683,12 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1110391239]
-stream = SubResource("AudioStreamMicrophone_1vivr")
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1110391239 groups=["music"]]
+stream = ExtResource("31_music")
+volume_db = -20.0
+autoplay = true
+
+[node name="PauseMenu" parent="." instance=ExtResource("32_pause")]
 
 [connection signal="mouse_entered" from="CanvasLayer/Day/Person/Node2D/Vasek/Area2D" to="Layer_Book/Button" method="_on_area_2d_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/Day/Person/Node2D/Vasek/Area2D" to="Layer_Book/Button" method="_on_area_2d_mouse_exited"]

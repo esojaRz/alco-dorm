@@ -9,7 +9,11 @@ var day := 1
 
 func _ready() -> void:
 	# Первый день начинается сразу с чёрного экрана: меню уже затемнило сцену.
-	await play_day_intro(1, false, true)
+	# При загрузке сохранения показываем тот день, на котором игрок остановился.
+	var first_day := 1
+	if SaveManager.has_pending_load():
+		first_day = maxi(1, int(SaveManager.pending_load.get("day", 1)))
+	await play_day_intro(first_day, false, true)
 
 
 ## Показывает «ДЕНЬ N».

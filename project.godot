@@ -18,6 +18,11 @@ boot_splash/image="uid://cm77kn6db2rgk"
 config/icon="res://icon.svg"
 boot_splash/minimum_display_time=4000
 
+[autoload]
+
+Settings="*res://scripts/core/settings.gd"
+SaveManager="*res://scripts/core/save_manager.gd"
+
 [display]
 
 window/size/viewport_width=1920
