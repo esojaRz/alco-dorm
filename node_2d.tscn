@@ -29,7 +29,6 @@
 [ext_resource type="Texture2D" uid="uid://cqshrr2oy1btn" path="res://characters/portrait/artur_p.png" id="23_2hxjc"]
 [ext_resource type="PackedScene" uid="uid://bgxh8l0gypvh1" path="res://scene/diary/character_card.tscn" id="23_card"]
 [ext_resource type="Texture2D" uid="uid://dnyq0pbth8o8x" path="res://characters/portrait/vasek_p.png" id="24_ebxd8"]
-[ext_resource type="Texture2D" uid="uid://p201ynkssdw4" path="res://characters/portrait/kirya_p.png" id="25_2u7jv"]
 [ext_resource type="PackedScene" uid="uid://fllc0678gil2" path="res://scene/day_cycle/day_cycle.tscn" id="26_daycycle"]
 [ext_resource type="Texture2D" uid="uid://dmviwb6y4dy7j" path="res://characters/dead/portrait_d/artur_d_partret.png" id="27_arturdeadp"]
 [ext_resource type="Texture2D" uid="uid://bxc6sl1dcsrw7" path="res://characters/dead/portrait_d/vasek_d_partret.png" id="28_vasekdeadp"]
@@ -225,6 +224,9 @@ _data = {
 &"RESET": SubResource("Animation_2hxjc"),
 &"book_list_anim": SubResource("Animation_ebxd8")
 }
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_540hr"]
+load_path = "res://.godot/imported/kirya_p.png-9b58da925cf267ac4044292e4bd09da5.ctex"
 
 [sub_resource type="Animation" id="Animation_ir8iy"]
 length = 0.001
@@ -586,7 +588,7 @@ horizontal_alignment = 1
 [node name="ArturCard" parent="Layer_Book/Book/DiaryPages/Day1Page1/RightColumn" unique_id=1274521237 instance=ExtResource("23_card")]
 layout_mode = 2
 character_name = "Артурик"
-bio = ""
+bio = "Тупич, агрессивный бык. Крысит и отжимает сигареты с такой эффективностью, будто у него на них встроенный радар."
 portrait = ExtResource("23_2hxjc")
 character_id = "artur"
 dead_portrait = ExtResource("27_arturdeadp")
@@ -594,21 +596,16 @@ dead_portrait = ExtResource("27_arturdeadp")
 [node name="VasekCard" parent="Layer_Book/Book/DiaryPages/Day1Page1/RightColumn" unique_id=496794632 instance=ExtResource("23_card")]
 layout_mode = 2
 character_name = "Васек"
-bio = ""
+bio = "Просто мелкий жирный зануда. Тащит и уничтожает дошики в промышленных масштабах."
 portrait = ExtResource("24_ebxd8")
 character_id = "vasek"
 dead_portrait = ExtResource("28_vasekdeadp")
 
-[node name="Spacer" type="Control" parent="Layer_Book/Book/DiaryPages/Day1Page1/RightColumn/VasekCard" unique_id=1769931251]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
 [node name="KiryaCard" parent="Layer_Book/Book/DiaryPages/Day1Page1/RightColumn" unique_id=1704286639 instance=ExtResource("23_card")]
 layout_mode = 2
 character_name = "Киря"
-bio = ""
-portrait = ExtResource("25_2u7jv")
+bio = "Единственный нормальный человек в компании, при этом энергосы тащит лучше и больше всех."
+portrait = SubResource("CompressedTexture2D_540hr")
 character_id = "kirya"
 dead_portrait = ExtResource("29_kiryadeadp")
 
@@ -688,7 +685,7 @@ stream = ExtResource("31_music")
 volume_db = -20.0
 autoplay = true
 
-[node name="PauseMenu" parent="." instance=ExtResource("32_pause")]
+[node name="PauseMenu" parent="." unique_id=1807655806 instance=ExtResource("32_pause")]
 
 [connection signal="mouse_entered" from="CanvasLayer/Day/Person/Node2D/Vasek/Area2D" to="Layer_Book/Button" method="_on_area_2d_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/Day/Person/Node2D/Vasek/Area2D" to="Layer_Book/Button" method="_on_area_2d_mouse_exited"]

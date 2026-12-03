@@ -9,19 +9,19 @@ const CHARACTER_DATA := {
 		"name": "Артурик",
 		"portrait": preload("res://characters/portrait/artur_p.png"),
 		"dead_portrait": preload("res://characters/dead/portrait_d/artur_d_partret.png"),
-		"bio": "Опасный паренек.",
+		"bio": "Тупич, агрессивный бык. Крысит и отжимает сигареты с такой эффективностью, будто у него на них встроенный радар.",
 	},
 	"vasek": {
 		"name": "Васек",
 		"portrait": preload("res://characters/portrait/vasek_p.png"),
 		"dead_portrait": preload("res://characters/dead/portrait_d/vasek_d_partret.png"),
-		"bio": "Хозяйственный сосед. Может поделиться припасами, если ты поможешь ему с делами.",
+		"bio": "Просто мелкий жирный зануда. Тащит и уничтожает дошики в промышленных масштабах.",
 	},
 	"kirya": {
 		"name": "Киря",
 		"portrait": preload("res://characters/portrait/kirya_p.png"),
 		"dead_portrait": preload("res://characters/dead/portrait_d/kirya_d_partret.png"),
-		"bio": "Тихий и загадочный. Часто пропадает, но возвращается с чем-то полезным.",
+		"bio": "Единственный нормальный человек в компании, при этом энергосы тащит лучше и больше всех.",
 	},
 }
 
@@ -32,9 +32,9 @@ const ITEM_LABELS := {
 	"cigarettes": "Сигареты",
 }
 const START_INVENTORY := {
-	"food": 4,
-	"water": 4,
-	"cigarettes": 1,
+	"food": 3,
+	"water": 3,
+	"cigarettes": 0,
 }
 
 const FOOD_VALUE := 40

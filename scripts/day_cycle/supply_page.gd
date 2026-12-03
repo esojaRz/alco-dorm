@@ -1,9 +1,9 @@
 extends Control
 
 const ITEM_LABELS := {
-	"food": "",
-	"water": "",
-	"cigarettes": "",
+	"food": "Дошик",
+	"water": "Энергутик",
+	"cigarettes": "Мальбро",
 }
 const ITEM_ORDER: Array[String] = ["food", "water", "cigarettes"]
 
